@@ -28,8 +28,6 @@ public class AdminMemberService {
         member.setName(requestDto.getName());
         member.setRole(requestDto.getRole());
         member.setShiftType(requestDto.getShiftType()); // MORNING 또는 AFTERNOON
-        member.setDefaultStartTime(requestDto.getDefaultStartTime());
-        member.setDefaultEndTime(requestDto.getDefaultEndTime());
 
         Member savedMember = memberRepository.save(member);
 
@@ -38,14 +36,11 @@ public class AdminMemberService {
             for (var lessonDto : requestDto.getFixedLessons()) {
                 FixedLesson lesson = new FixedLesson();
                 lesson.setMember(savedMember);
-                // dayOfWeek가 String인 경우 .name()으로 변환
+                // DayOfWeek를 String으로 변환하여 저장
                 if (lessonDto.getDayOfWeek() != null) {
                     lesson.setDayOfWeek(lessonDto.getDayOfWeek().name());
                 }
-                // DTO의 startTime, endTime을 엔티티에 맞게 매핑 (FixedLesson 엔티티 필드명에 맞춰 조정)
-                // 만약 FixedLesson에 startTime/endTime 필드가 있다면 아래처럼 연결합니다.
-                // lesson.setStartTime(lessonDto.getStartTime());
-                // lesson.setEndTime(lessonDto.getEndTime());
+                lesson.setLessonTime(lessonDto.getLessonTime());
                 lesson.setLessonName(lessonDto.getLessonName());
 
                 fixedLessonRepository.save(lesson);

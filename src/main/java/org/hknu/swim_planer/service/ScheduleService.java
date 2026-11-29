@@ -17,6 +17,7 @@ public class ScheduleService {
     private final DailyWorkScheduleRepository dailyWorkScheduleRepository;
     private final MemberRepository memberRepository;
     private final FixedLessonRepository fixedLessonRepository;
+    private final SseService sseService;
 
     // 1. 직원의 연가 및 공가 신청
     public LeaveRequest requestLeave(Long memberId, LocalDate leaveDate, LeaveType leaveType, String lessonTime) {
@@ -30,7 +31,11 @@ public class ScheduleService {
         leaveRequest.setLessonTime(lessonTime); // "ALL" (종일) 또는 특정 시간 ("07:00")
         leaveRequest.setStatus(ScheduleStatus.PENDING); // 대기 상태로 등록
 
-        return leaveRequestRepository.save(leaveRequest);
+        LeaveRequest saved = leaveRequestRepository.save(leaveRequest);
+
+        // SSE 실시간 전송
+        sseService.notifyScheduleUpdate("새로운 연가/공가 신청이 등록되었습니다: " + leaveDate);
+        return saved;
     }
 
     // 2. 관리자의 초과근무(대강) 배정 (중복 체크 검증 포함)
@@ -56,7 +61,11 @@ public class ScheduleService {
         schedule.setSubstituteMember(substituteMember);
         schedule.setWorkType(WorkType.OVERTIME);
 
-        return dailyWorkScheduleRepository.save(schedule);
+        DailyWorkSchedule saved = dailyWorkScheduleRepository.save(schedule);
+
+        // SSE 실시간 전송
+        sseService.notifyScheduleUpdate("초과근무(대강)가 배정되었습니다: " + workDate + " " + lessonTime);
+        return saved;
     }
 
     // 3. 연가 신청 승인
@@ -65,4 +74,7 @@ public class ScheduleService {
                 .orElseThrow(() -> new IllegalArgumentException("연가 신청 내역을 찾을 수 없습니다."));
         leaveRequest.setStatus(ScheduleStatus.APPROVED);
     }
+
+
 }
+

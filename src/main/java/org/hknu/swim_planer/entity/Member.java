@@ -5,6 +5,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalTime;
+
 @Entity
 @Getter @Setter
 @NoArgsConstructor
@@ -24,4 +26,9 @@ public class Member {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private ShiftType shiftType; // MORNING (오전반), AFTERNOON (오후반)
+
+    public LocalTime getDefaultStartTime() {
+
+        return null;
+    }
 }

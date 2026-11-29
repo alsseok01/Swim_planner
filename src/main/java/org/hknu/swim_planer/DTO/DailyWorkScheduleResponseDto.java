@@ -6,35 +6,35 @@ import org.hknu.swim_planer.entity.ScheduleStatus;
 import org.hknu.swim_planer.entity.WorkType;
 
 import java.time.LocalDate;
-import java.time.LocalTime;
 
 @Getter
 public class DailyWorkScheduleResponseDto {
     private Long id;
-    private Long workerId;
-    private String workerName;
-    private Long replacedMemberId;
-    private String replacedMemberName;
+    private Long originalMemberId;
+    private String originalMemberName;
+    private Long substituteMemberId;
+    private String substituteMemberName;
     private LocalDate workDate;
-    private LocalTime startTime;
-    private LocalTime endTime;
+    private String lessonTime;
+    private String lessonName;
     private WorkType workType;
-    private ScheduleStatus status;
 
     public DailyWorkScheduleResponseDto(DailyWorkSchedule schedule) {
         this.id = schedule.getId();
-        this.workerId = schedule.getWorker().getId();
-        this.workerName = schedule.getWorker().getName();
 
-        if (schedule.getReplacedMember() != null) {
-            this.replacedMemberId = schedule.getReplacedMember().getId();
-            this.replacedMemberName = schedule.getReplacedMember().getName();
+        if (schedule.getOriginalMember() != null) {
+            this.originalMemberId = schedule.getOriginalMember().getId();
+            this.originalMemberName = schedule.getOriginalMember().getName();
+        }
+
+        if (schedule.getSubstituteMember() != null) {
+            this.substituteMemberId = schedule.getSubstituteMember().getId();
+            this.substituteMemberName = schedule.getSubstituteMember().getName();
         }
 
         this.workDate = schedule.getWorkDate();
-        this.startTime = schedule.getStartTime();
-        this.endTime = schedule.getEndTime();
+        this.lessonTime = schedule.getLessonTime();
+        this.lessonName = schedule.getLessonName();
         this.workType = schedule.getWorkType();
-        this.status = schedule.getStatus();
     }
 }
