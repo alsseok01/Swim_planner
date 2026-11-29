@@ -1,33 +1,22 @@
 package org.hknu.swim_planer.entity;
 
 import jakarta.persistence.*;
-import lombok.*;
-
-import java.time.DayOfWeek;
-import java.time.LocalTime;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
-@Getter
-@Builder
-@NoArgsConstructor(access = AccessLevel.PROTECTED)
-@AllArgsConstructor
+@Getter @Setter
 public class FixedLesson {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "member_id", nullable = false)
+    @JoinColumn(name = "member_id")
     private Member member;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private DayOfWeek dayOfWeek; // MONDAY ~ SUNDAY
-
-    @Column(nullable = false)
-    private LocalTime startTime;
-
-    @Column(nullable = false)
-    private LocalTime endTime;
-
-    private String lessonName;
+    private String dayOfWeek; // 예: "MONDAY", "TUESDAY" 또는 "월요일"
+    private String lessonTime; // 예: "07:00"
+    private String lessonName; // 강습명 (예: 초급반 수영)
 }

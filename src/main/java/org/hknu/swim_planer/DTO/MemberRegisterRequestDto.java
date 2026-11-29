@@ -1,6 +1,7 @@
 package org.hknu.swim_planer.DTO;
 
 import lombok.Getter;
+import org.hknu.swim_planer.entity.ShiftType;
 
 import javax.management.relation.Role;
 import java.time.DayOfWeek;
@@ -11,7 +12,7 @@ import java.util.List;
 public class MemberRegisterRequestDto {
     private String name;
     private Role role; // ADMIN, STAFF
-    private Enum.ShiftType shiftType; // MORNING, AFTERNOON
+    private ShiftType shiftType; // MORNING, AFTERNOON
     private LocalTime defaultStartTime;
     private LocalTime defaultEndTime;
 

@@ -1,15 +1,12 @@
 package org.hknu.swim_planer.entity;
 
 import jakarta.persistence.*;
-import lombok.*;
-
+import lombok.Getter;
+import lombok.Setter;
 import java.time.LocalDate;
 
 @Entity
-@Builder
-@Getter
-@NoArgsConstructor(access = AccessLevel.PROTECTED)
-@AllArgsConstructor
+@Getter @Setter
 public class LeaveRequest {
 
     @Id
@@ -17,15 +14,16 @@ public class LeaveRequest {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "member_id", nullable = false)
+    @JoinColumn(name = "member_id")
     private Member member;
 
-    @Column(nullable = false)
-    private LocalDate leaveDate; // 연차/공가 날짜
+    private LocalDate leaveDate; // 신청 날짜
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private Enum.LeaveType leaveType; // ANNUAL(연차), OFFICIAL(공가)
+    private LeaveType leaveType; // ANNUAL (연가), OFFICIAL (공가)
 
-    // private String reason;       // 사유 (선택)
+    private String lessonTime; // 종일 또는 특정 시간 (예: "07:00")
+
+    @Enumerated(EnumType.STRING)
+    private ScheduleStatus status = ScheduleStatus.PENDING; // PENDING(대기), APPROVED(승인)
 }

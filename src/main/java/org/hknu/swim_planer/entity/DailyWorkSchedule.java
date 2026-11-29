@@ -1,48 +1,30 @@
 package org.hknu.swim_planer.entity;
 
 import jakarta.persistence.*;
-import lombok.*;
-
+import lombok.Getter;
+import lombok.Setter;
 import java.time.LocalDate;
-import java.time.LocalTime;
 
 @Entity
-@Getter
-@Builder
-@NoArgsConstructor(access = AccessLevel.PROTECTED)
-@AllArgsConstructor
+@Getter @Setter
 public class DailyWorkSchedule {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "member_id", nullable = false)
-    private Member worker; // 실제 근무를 수행하는 직원 (대타 투입 시 B가 들어감)
+    private LocalDate workDate; // 날짜
+    private String lessonTime;  // 수업 시간
+    private String lessonName;  // 수업명
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "replaced_member_id")
-    private Member replacedMember; // 연차 등으로 빠진 원 근무자 (초과근무일 경우 A 기록, 일반 근무는 null)
+    @JoinColumn(name = "original_member_id")
+    private Member originalMember; // 원래 담당 강사 (연가 사용)
 
-    @Column(nullable = false)
-    private LocalDate workDate; // 근무 날짜
-
-    @Column(nullable = false)
-    private LocalTime startTime;
-
-    @Column(nullable = false)
-    private LocalTime endTime;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "substitute_member_id")
+    private Member substituteMember; // 초과근무(대강) 들어가는 강사
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private Enum.WorkType workType; // LESSON(강습), SAFETY(안전근무), OVERTIME(초과근무-대타)
-
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private Enum.ScheduleStatus status; // ACTIVE(정상), CANCELED_BY_LEAVE(연차로 인한 취소)
-
-    public void cancelByLeave() {
-        this.status = Enum.ScheduleStatus.CANCELED_BY_LEAVE;
-    }
+    private WorkType workType; // REGULAR (정규), OVERTIME (초과근무/대강)
 }

@@ -7,6 +7,13 @@ import java.time.LocalDate;
 import java.util.List;
 
 public interface DailyWorkScheduleRepository extends JpaRepository<DailyWorkSchedule, Long> {
-    List<DailyWorkSchedule> findByWorkerIdAndWorkDateAndStatus(Long workerId, LocalDate workDate, Enum.ScheduleStatus status);
+
+    // DailyWorkSchedule 엔티티 필드(originalMember, substituteMember, workDate 등)에 맞춘 쿼리 메서드
+    List<DailyWorkSchedule> findByOriginalMemberIdAndWorkDate(Long originalMemberId, LocalDate workDate);
+    List<DailyWorkSchedule> findBySubstituteMemberIdAndWorkDate(Long substituteMemberId, LocalDate workDate);
+
     List<DailyWorkSchedule> findByWorkDateBetween(LocalDate startDate, LocalDate endDate);
+
+    // 대강 중복 배정 방지 검증용
+    boolean existsByWorkDateAndLessonTimeAndSubstituteMemberId(LocalDate workDate, String lessonTime, Long substituteMemberId);
 }
