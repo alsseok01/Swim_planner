@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/schedules")
@@ -37,5 +38,39 @@ public class ScheduleController {
         private LocalDate leaveDate;
         private LeaveType leaveType;
         private String lessonTime; // 종일("ALL") 또는 특정 시간("07:00")
+    }
+
+    // 2. 전체 휴가/연공가 신청 내역 조회 (프론트엔드 달력 렌더링용)
+    @GetMapping("/leaves")
+    public ResponseEntity<List<LeaveResponseDto>> getAllLeaves() {
+        List<LeaveRequest> leaves = scheduleService.getAllLeaveRequests();
+        List<LeaveResponseDto> responseDtos = leaves.stream()
+                .map(LeaveResponseDto::new)
+                .toList();
+        return ResponseEntity.ok(responseDtos);
+    }
+
+    // --- 휴가 응답 전용 DTO (컨트롤러 하단 또는 별도 파일에 추가) ---
+    @Getter
+    public static class LeaveResponseDto {
+        private Long id;
+        private Long memberId;
+        private String memberName;
+        private LocalDate leaveDate;
+        private LeaveType leaveType;
+        private String lessonTime;
+        private String status;
+
+        public LeaveResponseDto(LeaveRequest leave) {
+            this.id = leave.getId();
+            if (leave.getMember() != null) {
+                this.memberId = leave.getMember().getId();
+                this.memberName = leave.getMember().getName();
+            }
+            this.leaveDate = leave.getLeaveDate();
+            this.leaveType = leave.getLeaveType();
+            this.lessonTime = leave.getLessonTime();
+            this.status = leave.getStatus().name();
+        }
     }
 }

@@ -6,6 +6,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 
 public interface FixedLessonRepository extends JpaRepository<FixedLesson, Long> {
-    // 특정 직원의 특정 요일 고정 강습 조회 (String 타입 파라미터)
+    // 직원 ID와 요일(예: "MONDAY")로 고정 수업 목록 조회
     List<FixedLesson> findByMemberIdAndDayOfWeek(Long memberId, String dayOfWeek);
 }

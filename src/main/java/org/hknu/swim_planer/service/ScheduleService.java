@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -19,23 +20,24 @@ public class ScheduleService {
     private final FixedLessonRepository fixedLessonRepository;
     private final SseService sseService;
 
-    // 1. 직원의 연가 및 공가 신청
     public LeaveRequest requestLeave(Long memberId, LocalDate leaveDate, LeaveType leaveType, String lessonTime) {
         Member member = memberRepository.findById(memberId)
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 직원입니다."));
+
+        // [중복 신청 검증] 해당 직원이 이미 해당 날짜에 신청한 내역이 있는지 확인
+        boolean alreadyRequested = leaveRequestRepository.existsByMemberIdAndLeaveDate(memberId, leaveDate);
+        if (alreadyRequested) {
+            throw new IllegalStateException("해당 날짜에는 이미 연가 또는 공가가 신청되어 있습니다. 중복 신청할 수 없습니다.");
+        }
 
         LeaveRequest leaveRequest = new LeaveRequest();
         leaveRequest.setMember(member);
         leaveRequest.setLeaveDate(leaveDate);
         leaveRequest.setLeaveType(leaveType);
-        leaveRequest.setLessonTime(lessonTime); // "ALL" (종일) 또는 특정 시간 ("07:00")
+        leaveRequest.setLessonTime(lessonTime); // "ALL" 또는 특정 시간
         leaveRequest.setStatus(ScheduleStatus.PENDING); // 대기 상태로 등록
 
-        LeaveRequest saved = leaveRequestRepository.save(leaveRequest);
-
-        // SSE 실시간 전송
-        sseService.notifyScheduleUpdate("새로운 연가/공가 신청이 등록되었습니다: " + leaveDate);
-        return saved;
+        return leaveRequestRepository.save(leaveRequest);
     }
 
     // 2. 관리자의 초과근무(대강) 배정 (중복 체크 검증 포함)
@@ -75,6 +77,9 @@ public class ScheduleService {
         leaveRequest.setStatus(ScheduleStatus.APPROVED);
     }
 
-
+    // 4. 전체 휴가 신청 내역 조회
+    public List<LeaveRequest> getAllLeaveRequests() {
+        return leaveRequestRepository.findAll();
+    }
 }
 
