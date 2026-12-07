@@ -10,6 +10,9 @@ import org.hknu.swim_planer.repo.MemberRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -18,7 +21,7 @@ public class AdminMemberService {
     private final MemberRepository memberRepository;
     private final FixedLessonRepository fixedLessonRepository;
 
-    // 직원 등록 (오전/오후반 근무조 설정 포함)
+    // 1. 직원 등록 (오전/오후반 근무조 설정 포함)
     public MemberResponseDto registerMember(MemberRegisterRequestDto requestDto) {
         if (memberRepository.findByName(requestDto.getName()).isPresent()) {
             throw new IllegalArgumentException("이미 존재하는 직원 이름입니다: " + requestDto.getName());
@@ -36,7 +39,6 @@ public class AdminMemberService {
             for (var lessonDto : requestDto.getFixedLessons()) {
                 FixedLesson lesson = new FixedLesson();
                 lesson.setMember(savedMember);
-                // DayOfWeek를 String으로 변환하여 저장
                 if (lessonDto.getDayOfWeek() != null) {
                     lesson.setDayOfWeek(lessonDto.getDayOfWeek().name());
                 }
@@ -48,5 +50,14 @@ public class AdminMemberService {
         }
 
         return new MemberResponseDto(savedMember);
+    }
+
+    // 2. 전체 직원 목록 조회 (추가된 부분)
+    @Transactional(readOnly = true)
+    public List<MemberResponseDto> getAllMembers() {
+        List<Member> members = memberRepository.findAll();
+        return members.stream()
+                .map(MemberResponseDto::new)
+                .collect(Collectors.toList());
     }
 }

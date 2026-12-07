@@ -4,7 +4,6 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.hknu.swim_planer.entity.LeaveRequest;
 import org.hknu.swim_planer.entity.LeaveType;
-import org.hknu.swim_planer.entity.DailyWorkSchedule;
 import org.hknu.swim_planer.service.ScheduleService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -29,6 +28,18 @@ public class ScheduleController {
                 request.getLessonTime()
         );
         return ResponseEntity.ok(leaveRequest);
+    }
+
+    // 2. 직원 연가 / 공가 목록 조회 (추가해야 하는 부분)
+    @GetMapping("/leaves")
+    public ResponseEntity<?> getLeaveRequests() {
+        return ResponseEntity.ok(scheduleService.getAllLeaveRequests());
+    }
+
+    @PatchMapping("/leave/{leaveId}/reject")
+    public ResponseEntity<String> rejectLeave(@PathVariable Long leaveId) {
+        scheduleService.rejectLeave(leaveId);
+        return ResponseEntity.ok("연가 신청이 반려되었습니다.");
     }
 
     // --- 요청 DTO ---
