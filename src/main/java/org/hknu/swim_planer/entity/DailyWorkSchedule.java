@@ -12,9 +12,9 @@ public class DailyWorkSchedule {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
+    private Long memberId;
     private LocalDate workDate; // 날짜
-    private String lessonTime;  // 수업 시간
+    private String lessonTime;  // 수업 시간 (예: "06:00")
     private String lessonName;  // 수업명
 
     @ManyToOne(fetch = FetchType.LAZY)

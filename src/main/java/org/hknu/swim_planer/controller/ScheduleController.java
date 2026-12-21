@@ -31,10 +31,10 @@ public class ScheduleController {
     }
 
     // 2. 직원 연가 / 공가 목록 조회 (추가해야 하는 부분)
-    @GetMapping("/leaves")
+    /*@GetMapping("/leaves")
     public ResponseEntity<?> getLeaveRequests() {
         return ResponseEntity.ok(scheduleService.getAllLeaveRequests());
-    }
+    }*/
 
     @PatchMapping("/leave/{leaveId}/reject")
     public ResponseEntity<String> rejectLeave(@PathVariable Long leaveId) {

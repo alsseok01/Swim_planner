@@ -12,6 +12,10 @@ import java.time.LocalTime;
 @NoArgsConstructor
 public class Member {
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "member_id")
+    private Member member;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
